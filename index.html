@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>広島企業クエスト｜DoboX × オープンデータ連携デモ</title>
+  <!-- 地図表示用ライブラリ Leaflet.js -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="header-top">
+        <div>
+          <span class="badge-event">DoboXデータチャレンジ</span>
+          <h1>広島企業クエスト</h1>
+        </div>
+        <button id="reset-btn" class="btn-reset" title="進行状況を初期状態に戻す">デモ初期化</button>
+      </div>
+      <div class="user-mode-bar">
+        <label for="grade-select">体験モード（年代別報酬）：</label>
+        <select id="grade-select">
+          <option value="high" selected>高校生（街の特典・カフェ）</option>
+          <option value="junior">中学生（探究学習・自由研究）</option>
+          <option value="univ">大学生（早期選考・座談会）</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="app-main">
+      <!-- ① マップ検索画面（立地ギャップ＆バス×観光ルート） -->
+      <section id="view-map" class="view active">
+        <div class="legend-card">
+          <p class="legend-title">DoboX 都市計画データ：空間的立地ギャップの可視化</p>
+          <div class="legend-items">
+            <span><i class="dot dot-student"></i>学生の生活・通学圏</span>
+            <span><i class="dot dot-industry"></i>BtoB工業エリア</span>
+            <span><i class="dot dot-quest"></i>クエスト企業</span>
+          </div>
+        </div>
+
+        <div id="map"></div>
+
+        <!-- 選択中の企業・GTFSバス・観光ルート詳細カード -->
+        <div id="quest-detail-card" class="detail-card">
+          <!-- JSで動的に描画 -->
+        </div>
+        <p style="font-size: 10px; color: #64748b; margin-top: 8px; line-height: 1.4;">
+          出典：広島広域都市圏・広島県オープンデータポータルサイト（府中町「観光施設一覧」）、国土地理院<br>
+          ※掲載企業名・特典・一部交通案内はデモ用の架空設定です。
+        </p>
+      </section>
+
+      <!-- ② クエスト挑戦画面（チェックイン＆クイズ） -->
+      <section id="view-quest" class="view">
+        <div class="section-header">
+          <h2>ミッション挑戦</h2>
+          <p>説明会・見学会に参加してクイズに答えよう</p>
+        </div>
+
+        <div class="card">
+          <label class="form-label" for="quest-company-select">挑戦する企業を選択</label>
+          <select id="quest-company-select" class="form-select"></select>
+        </div>
+
+        <!-- ステップ1：チェックイン -->
+        <div class="card" id="checkin-box">
+          <div class="step-badge">STEP 1：現地QR / オンライン合言葉</div>
+          <p class="small-text" id="checkin-hint"></p>
+          <div class="checkin-actions">
+            <button id="qr-demo-btn" class="btn-secondary">📷 現地QRを読み取る（デモ）</button>
+            <div class="keyword-row">
+              <input type="text" id="keyword-input" placeholder="配信中の合言葉を入力" />
+              <button id="keyword-btn" class="btn-primary">認証</button>
+            </div>
+          </div>
+          <p id="checkin-status" class="status-msg"></p>
+        </div>
+
+        <!-- ステップ2：クイズ -->
+        <div class="card hidden" id="quiz-box">
+          <div class="step-badge">STEP 2：説明会クイズに挑戦</div>
+          <p id="quiz-question" class="quiz-q"></p>
+          <div id="quiz-options" class="quiz-options"></div>
+          <p id="quiz-result" class="status-msg"></p>
+        </div>
+      </section>
+
+      <!-- ③ ものづくり図鑑画面 -->
+      <section id="view-zukan" class="view">
+        <div class="section-header">
+          <h2>広島ものづくり図鑑</h2>
+          <p>地域の産業データと企業の技術コレクション</p>
+        </div>
+
+        <div class="progress-card">
+          <div class="progress-text">
+            <span>図鑑コンプリート率</span>
+            <strong id="zukan-count">0 / 3 社</strong>
+          </div>
+          <div class="progress-bar-bg">
+            <div id="zukan-bar" class="progress-bar-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="zukan-list" class="zukan-grid"></div>
+      </section>
+
+      <!-- ④ 年代別報酬・特典画面 -->
+      <section id="view-reward" class="view">
+        <div class="section-header">
+          <h2>獲得した報酬・特典</h2>
+          <p id="reward-subtitle">現在のモードに応じたインセンティブが表示されます</p>
+        </div>
+        <div id="reward-list" class="reward-list"></div>
+      </section>
+    </main>
+
+    <!-- 下部ナビゲーションタブ -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-target="view-map">
+        <span class="nav-icon">🗺️</span>
+        <span>マップ発見</span>
+      </button>
+      <button class="nav-btn" data-target="view-quest">
+        <span class="nav-icon">🎯</span>
+        <span>クエスト</span>
+      </button>
+      <button class="nav-btn" data-target="view-zukan">
+        <span class="nav-icon">📘</span>
+        <span>企業図鑑</span>
+      </button>
+      <button class="nav-btn" data-target="view-reward">
+        <span class="nav-icon">🎁</span>
+        <span>報酬・特典</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
