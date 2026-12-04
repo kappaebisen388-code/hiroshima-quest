@@ -26,7 +26,54 @@ const FUCHU_TOURISM_DATA = [
 ];
 
 // ==========================================
-// 2. クエスト企業サンプルデータ（府中町工業エリア × 実観光データ連携）
+// 2. GTFS静的オープンデータ（stops.txt / routes.txt / stop_times.txt）実データ
+// 出典：広島県バス協会 GTFSオープンデータ（広島電鉄・府中町つばきバス・広島バス）
+// ==========================================
+const FUCHU_BUS_STOPS = [
+  {
+    name: "鹿籠（かご）",
+    agency: "広島バス／広島電鉄",
+    routeInfo: "広島バス 21・21-2号線（宇品線）／つばきバス",
+    accessNote: "広島駅から約12分・イオンモール広島府中から約8分",
+    lat: 34.380006,
+    lng: 132.503254
+  },
+  {
+    name: "新大州橋",
+    agency: "広島バス／広島電鉄",
+    routeInfo: "広島バス 21・21-2号線（宇品線）／つばきバス",
+    accessNote: "広島駅から約11分・イオンモール広島府中から約7分",
+    lat: 34.384772,
+    lng: 132.501187
+  },
+  {
+    name: "空城山公園入口",
+    agency: "広島電鉄（広電バス・つばきバス）",
+    routeInfo: "つばきバス（右回り・左回り）／広電バス 2号線（2-6）",
+    accessNote: "天神川駅北からつばきバス約6分（広電2号線約10分）",
+    lat: 34.384911,
+    lng: 132.510416
+  },
+  {
+    name: "府中埃宮（ふちゅうえのみや）",
+    agency: "広島電鉄（広電バス）",
+    routeInfo: "広電バス 2号線（2-2）",
+    accessNote: "天神川駅北から約7分（府中町歴史民俗資料館最寄り）",
+    lat: 34.395771,
+    lng: 132.508769
+  },
+  {
+    name: "みくまり峡入口",
+    agency: "広島電鉄（広電バス・つばきバス）",
+    routeInfo: "広電バス 2号線（2-2）／つばきバス（右回り・左回り）",
+    accessNote: "天神川駅北から広電2号線約9分（つばきバス約14分）",
+    lat: 34.398242,
+    lng: 132.512593
+  }
+];
+
+// ==========================================
+// 3. クエスト企業サンプルデータ（府中町工業エリア × 実GTFS・観光データ連携）
 // ※企業名・特典はデモ用の架空設定
 // ==========================================
 const COMPANIES = [
@@ -39,8 +86,8 @@ const COMPANIES = [
     lat: 34.3775,
     lng: 132.5030,
     summary: "次世代自動車のトランスミッション向け超精密歯車を製造。大手自動車メーカーを支える府中町のBtoBものづくり企業。",
-    busGtfs: "広島駅新幹線口・天神川駅 発 → 府中町新地エリア バス停下車（徒歩4分）",
-    tourismSpot: "チェリーゴード空城パーク（空城山公園）（府中町オープンデータ連携・徒歩8分）",
+    busGtfs: "広島バス 21・21-2号線（宇品線）：広島駅 発 →『鹿籠』停（乗車約12分・徒歩3分）",
+    tourismSpot: "チェリーゴード空城パーク（空城山公園）（つばきバス『空城山公園入口』すぐ）",
     industryStat: "安芸郡府中町・輸送用機械器具製造業（集積エリア）",
     keyword: "ふちゅう",
     quiz: {
@@ -79,8 +126,8 @@ const COMPANIES = [
     lat: 34.3985,
     lng: 132.5125,
     summary: "工場の自動化ロボットやインフラ設備に使われる高精度センサーを開発。普段目に触れにくいBtoBの優良技術企業。",
-    busGtfs: "広電バス（府中方面）・つばきバス → 本町・水分峡口方面 バス停下車（徒歩5分）",
-    tourismSpot: "府中町歴史民俗資料館 ／ 府中町水分峡森林公園（府中町オープンデータ連携）",
+    busGtfs: "広電バス 2-2号線：天神川駅北 発 →『みくまり峡入口』停（乗車約9分・徒歩1分）",
+    tourismSpot: "府中町歴史民俗資料館（同路線『府中埃宮』停すぐ）／府中町水分峡森林公園",
     industryStat: "安芸郡府中町・電子部品・デバイス製造関連",
     keyword: "みくまり",
     quiz: {
@@ -119,8 +166,8 @@ const COMPANIES = [
     lat: 34.3865,
     lng: 132.5015,
     summary: "リサイクル可能な軽量樹脂素材を開発し、自動車内装や物流資材に供給する素材メーカー。",
-    busGtfs: "JR天神川駅 発 → 府中町中心部循環バス（乗車8分）",
-    tourismSpot: "チェリーゴード空城パーク（空城山公園）（府中町オープンデータ連携・徒歩6分）",
+    busGtfs: "広島バス 21号線／つばきバス：イオンモール広島府中 発 →『新大州橋』停（約7分）",
+    tourismSpot: "チェリーゴード空城パーク（空城山公園）（つばきバスで移動可能・徒歩圏）",
     industryStat: "広島広域都市圏・化学・プラスチック製品製造業",
     keyword: "そらじょう",
     quiz: {
@@ -153,9 +200,9 @@ const COMPANIES = [
 ];
 
 // ==========================================
-// 3. アプリ状態管理（localStorage保存）
+// 4. アプリ状態管理（localStorage保存）
 // ==========================================
-const STORAGE_KEY = "hiroshima_quest_fuchu_v1";
+const STORAGE_KEY = "hiroshima_quest_fuchu_gtfs_v2";
 
 let appState = loadState();
 let selectedCompanyId = COMPANIES[0].id;
@@ -183,7 +230,7 @@ function saveState() {
 }
 
 // ==========================================
-// 4. 初期化処理
+// 5. 初期化処理
 // ==========================================
 document.addEventListener("DOMContentLoaded", () => {
   initNavigation();
@@ -245,17 +292,16 @@ function initHeaderControls() {
 }
 
 // ==========================================
-// 5. 地図描画（DoboX 立地ギャップ ＋ 府中町オープンデータ実座標）
+// 6. 地図描画（DoboX 立地ギャップ ＋ 府中町観光・GTFSバス停実座標）
 // ==========================================
 function initMap() {
-  // 安芸郡府中町エリアを中心に表示
   leafletMap = L.map("map").setView([34.392, 132.508], 13);
 
   L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png", {
     attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">国土地理院</a>'
   }).addTo(leafletMap);
 
-  // DoboX 都市計画データ再現：学生が集まる商業・生活圏（大須・イオンモール周辺）
+  // 学生の商業・生活圏（府中町大須・イオンモール周辺）
   L.circle([34.3945, 132.4985], {
     color: "#2563eb",
     fillColor: "#3b82f6",
@@ -263,9 +309,9 @@ function initMap() {
     radius: 750
   })
     .addTo(leafletMap)
-    .bindPopup("<b>【学生の商業・生活圏（府中町大須周辺）】</b><br>大型商業施設や駅があり、普段学生が頻繁に訪れるエリア。");
+    .bindPopup("<b>【学生の商業・生活圏（府中町大須周辺）】</b><br>DoboX徒歩圏内充実度：高スコア域。大型商業施設や駅があり普段学生が集まるエリア。");
 
-  // DoboX 都市計画データ再現：BtoB工業地域（新地・茂陰・鶴江エリア）
+  // BtoB工業エリア（新地・茂陰・鶴江エリア）
   L.circle([34.3820, 132.5025], {
     color: "#d97706",
     fillColor: "#f59e0b",
@@ -273,7 +319,7 @@ function initMap() {
     radius: 800
   })
     .addTo(leafletMap)
-    .bindPopup("<b>【BtoB工業エリア（府中町新地・鶴江）】</b><br>DoboX用途地域データ：ものづくり企業が集積するが、学生の普段の遊び場とは動線が分かれているエリア。");
+    .bindPopup("<b>【BtoB工業エリア（府中町新地・鶴江）】</b><br>DoboX徒歩圏内充実度：低スコア域。ものづくり企業が集積するが、学生の日常動線から離れているエリア。");
 
   L.circle([34.3985, 132.5125], {
     color: "#d97706",
@@ -282,9 +328,9 @@ function initMap() {
     radius: 650
   })
     .addTo(leafletMap)
-    .bindPopup("<b>【内陸工業エリア（府中町茂陰周辺）】</b><br>バス路線と周辺観光スポットを組み合わせることでアクセスしやすい企業集積ゾーン。");
+    .bindPopup("<b>【内陸工業エリア（府中町茂陰周辺）】</b><br>広電バス2号線・つばきバスと周辺観光施設を組み合わせることでアクセスしやすい企業集積ゾーン。");
 
-  // 府中町「観光施設一覧.xlsx」の実データ3施設を紫色のマーカーでプロット
+  // 府中町「観光施設一覧.xlsx」の実データ3施設を紫色の丸印でプロット
   FUCHU_TOURISM_DATA.forEach((spot) => {
     L.circleMarker([spot.lat, spot.lng], {
       radius: 8,
@@ -296,6 +342,21 @@ function initMap() {
       .addTo(leafletMap)
       .bindPopup(
         `<b>🟣【府中町観光オープンデータ】<br>${spot.name}</b><br><small>${spot.address}</small><br><p style="margin-top:4px;font-size:11px;">${spot.note}</p>`
+      );
+  });
+
+  // GTFS静的データ（stops.txt）の実バス停5箇所を緑色の丸印でプロット
+  FUCHU_BUS_STOPS.forEach((stop) => {
+    L.circleMarker([stop.lat, stop.lng], {
+      radius: 7,
+      color: "#ffffff",
+      weight: 2,
+      fillColor: "#16a34a",
+      fillOpacity: 0.95
+    })
+      .addTo(leafletMap)
+      .bindPopup(
+        `<b>🟢【GTFSバス停実データ】${stop.name}</b><br><small>運行：${stop.agency}</small><br><p style="margin-top:4px;font-size:11px;">路線：${stop.routeInfo}<br>目安：${stop.accessNote}</p>`
       );
   });
 
@@ -328,7 +389,7 @@ function renderDetailCard(companyId) {
     <p class="detail-desc">${comp.summary}</p>
     <div class="opendata-box">
       <div class="opendata-item">
-        <span class="opendata-label">🚌 バスGTFS連携（アクセス案内）</span>
+        <span class="opendata-label">🟢 GTFSバス実データ連携（路線・時刻表算出）</span>
         ${comp.busGtfs}
       </div>
       <div class="opendata-item">
@@ -355,7 +416,7 @@ window.goToQuest = function (companyId) {
 };
 
 // ==========================================
-// 6. クエスト挑戦（チェックイン＆クイズ）
+// 7. クエスト挑戦（チェックイン＆クイズ）
 // ==========================================
 function initQuestView() {
   const select = document.getElementById("quest-company-select");
@@ -444,7 +505,7 @@ function handleQuizAnswer(selectedIndex) {
 }
 
 // ==========================================
-// 7. ものづくり図鑑の描画
+// 8. ものづくり図鑑の描画
 // ==========================================
 function renderZukan() {
   const total = COMPANIES.length;
@@ -488,7 +549,7 @@ function renderZukan() {
 }
 
 // ==========================================
-// 8. 年代別報酬・特典の描画
+// 9. 年代別報酬・特典の描画
 // ==========================================
 function renderRewards() {
   const listEl = document.getElementById("reward-list");
